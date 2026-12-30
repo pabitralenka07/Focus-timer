@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pomodoro Clock</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body data-phase="work">
+    <main class="app-shell">
+      <header class="app-header">
+        <h1 class="app-title">Pomodoro Clock</h1>
+        <p id="notice-banner" class="notice-banner" role="status" aria-live="polite" hidden></p>
+      </header>
+
+      <section class="timer-card" aria-labelledby="phase-heading">
+        <div id="phase-heading" class="phase-badge">
+          <span id="phase-icon" class="phase-icon" aria-hidden="true">●</span>
+          <span id="phase-label">Work</span>
+        </div>
+
+        <div class="ring-wrapper">
+          <svg class="progress-ring" viewBox="0 0 120 120" aria-hidden="true">
+            <circle class="ring-track" cx="60" cy="60" r="52" pathLength="100"></circle>
+            <circle
+              id="progress-ring-bar"
+              class="ring-progress"
+              cx="60"
+              cy="60"
+              r="52"
+              pathLength="100"
+            ></circle>
+          </svg>
+          <div id="timer-display" class="timer-digits" role="timer" aria-live="off">25:00</div>
+        </div>
+
+        <p id="session-summary" class="session-summary">Work session 1 · Completed: 0</p>
+
+        <div class="cycle-row" aria-label="4-session Pomodoro cycle progress">
+          <span class="cycle-caption">Cycle</span>
+          <ol id="cycle-dots" class="cycle-dots">
+            <li class="cycle-dot" aria-label="Work session 1"></li>
+            <li class="cycle-dot" aria-label="Work session 2"></li>
+            <li class="cycle-dot" aria-label="Work session 3"></li>
+            <li class="cycle-dot cycle-dot-long" aria-label="Work session 4 (long break next)"></li>
+          </ol>
+        </div>
+
+        <p id="status-announcer" class="status-message" role="status" aria-live="polite">
+          Ready to focus.
+        </p>
+
+        <div class="controls-row">
+          <button id="toggle-btn" type="button" class="btn btn-primary">Start</button>
+          <button id="stop-btn" type="button" class="btn btn-secondary" disabled>Stop</button>
+          <button id="reset-btn" type="button" class="btn btn-secondary">Reset</button>
+        </div>
+
+        <div id="reset-confirm" class="confirm-banner" hidden>
+          <p class="confirm-text">Reset the current session and clear completed counters?</p>
+          <div class="confirm-actions">
+            <button id="confirm-reset-btn" type="button" class="btn btn-danger">Confirm reset</button>
+            <button id="cancel-reset-btn" type="button" class="btn btn-secondary">Cancel</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel-card" aria-labelledby="settings-heading">
+        <h2 id="settings-heading" class="panel-title">Durations &amp; Preferences</h2>
+
+        <form id="settings-form" class="settings-form" novalidate>
+          <div class="field-group">
+            <label for="work-min-input" class="field-label">Work (minutes)</label>
+            <input
+              id="work-min-input"
+              name="workMin"
+              type="number"
+              inputmode="numeric"
+              min="1"
+              max="120"
+              step="1"
+              value="25"
+              class="field-input"
+              aria-describedby="work-min-help work-min-error"
+            />
+            <span id="work-min-help" class="field-help">Allowed: 1 to 120 min</span>
+            <span id="work-min-error" class="field-error" aria-live="polite"></span>
+          </div>
+
+          <div class="field-group">
+            <label for="break-min-input" class="field-label">Break (minutes)</label>
+            <input
+              id="break-min-input"
+              name="breakMin"
+              type="number"
+              inputmode="numeric"
+              min="1"
+              max="60"
+              step="1"
+              value="5"
+              class="field-input"
+              aria-describedby="break-min-help break-min-error"
+            />
+            <span id="break-min-help" class="field-help">Allowed: 1 to 60 min</span>
+            <span id="break-min-error" class="field-error" aria-live="polite"></span>
+          </div>
+
+          <div class="field-group">
+            <label for="long-break-min-input" class="field-label">Long break (minutes)</label>
+            <input
+              id="long-break-min-input"
+              name="longBreakMin"
+              type="number"
+              inputmode="numeric"
+              min="1"
+              max="120"
+              step="1"
+              value="10"
+              class="field-input"
+              aria-describedby="long-break-min-help long-break-min-error"
+            />
+            <span id="long-break-min-help" class="field-help">
+              Every 4th break · Allowed: 1 to 120 min
+            </span>
+            <span id="long-break-min-error" class="field-error" aria-live="polite"></span>
+          </div>
+
+          <p id="form-error" class="field-error" aria-live="polite"></p>
+
+          <div class="form-actions">
+            <button id="apply-settings-btn" type="submit" class="btn btn-primary">Apply</button>
+          </div>
+        </form>
+
+        <div class="toggles-group">
+          <label class="checkbox-row">
+            <input id="auto-start-input" type="checkbox" class="checkbox-input" />
+            <span>Auto-start next session</span>
+          </label>
+
+          <label class="checkbox-row">
+            <input id="announce-minutes-input" type="checkbox" class="checkbox-input" />
+            <span>Announce remaining minutes</span>
+          </label>
+
+          <div class="audio-controls">
+            <label class="checkbox-row">
+              <input id="mute-input" type="checkbox" class="checkbox-input" />
+              <span>Mute sound</span>
+            </label>
+
+            <div class="volume-row">
+              <label for="volume-input" class="field-label">Volume</label>
+              <input
+                id="volume-input"
+                type="range"
+                min="0"
+                max="1"
+                step="0.05"
+                value="0.35"
+                class="range-input"
+              />
+              <button id="test-sound-btn" type="button" class="btn btn-secondary">Test sound</button>
+            </div>
+          </div>
+
+          <div class="notify-row">
+            <button id="notify-btn" type="button" class="btn btn-secondary">
+              Enable notifications
+            </button>
+            <span id="notify-status" class="field-help"></span>
+          </div>
+        </div>
+      </section>
+
+      <footer class="app-footer">
+        <p>Shortcut: <kbd>Space</kbd> toggles Start/Pause when focus is outside buttons and inputs.</p>
+      </footer>
+    </main>
+
+    <script src="timer.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
